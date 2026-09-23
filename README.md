@@ -31,6 +31,15 @@ c-assignment-reviewer audit --config examples/demo/assignment.yaml
 c-assignment-reviewer serve --config examples/demo/assignment.yaml
 ```
 
+若本机已有 Python 3.12、Flask 和 PyYAML，可以不安装项目，直接在仓库目录运行：
+
+```bash
+PYTHONPATH=src python3.12 -m c_assignment_reviewer.cli audit --config examples/demo/assignment.yaml
+PYTHONPATH=src python3.12 -m c_assignment_reviewer.cli serve --config examples/demo/assignment.yaml
+```
+
+仓库自检：`PYTHONPATH=src python3.12 -m unittest discover -s tests -v`。
+
 ## 配置和评分
 
 `assignment.yaml` 指定作业标题、题目及输入用例、源码目录和文件名正则、评分档次、独立扣分、运行资源上限、课堂讲评要点。提交文件名的识别正则需包含 `student_id` 和 `question` 命名捕获组；可配置更严格的 `name_pattern` 检查命名结构。如有外层提交 ID 与内层文件名 ID，可另设 `named_id`，不一致时产生命名提醒和可配置扣分。大小写差异只提醒。第一个匹配的重复提交保留，其他文件写入审核警告。可选 `roster` 列出已知学生，使全部未交的学生也显示为 0 分。
