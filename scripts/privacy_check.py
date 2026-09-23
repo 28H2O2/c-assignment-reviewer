@@ -13,6 +13,7 @@ PRIVATE_PARTS = {"review-output", "late-submissions", "runtime", ".venv", "__pyc
 PRIVATE_NAMES = {"submission_records.json", "audit_results.json", "grades.csv", "grades.md", "class_report.html"}
 PATTERNS = {
     "student-like numeric identifier": re.compile(r"(?<!\d)\d{10,}(?!\d)"),
+    "student-like mixed identifier": re.compile(r"\b\d{3,}[A-Za-z]{1,3}\d{4,}\b"),
     "email address": re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
     "home directory path": re.compile(r"(?:/" + "Users/|/" + r"home/)[^\s\"']+"),
     "possible access token": re.compile(r"\b(?:ghp_|gho_|github_pat_|sk-[A-Za-z0-9]{16})[A-Za-z0-9_]+"),
