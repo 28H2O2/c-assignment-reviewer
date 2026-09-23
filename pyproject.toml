@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "c-assignment-reviewer"
+version = "0.1.0"
+description = "Local C assignment audit and teacher review workbench"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = ["Flask>=3.0,<4", "PyYAML>=6,<7"]
+
+[project.scripts]
+c-assignment-reviewer = "c_assignment_reviewer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+c_assignment_reviewer = ["static/*", "starter/*"]

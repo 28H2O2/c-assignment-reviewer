@@ -1,0 +1,6 @@
+interface:
+  display_name: "C 作业评估台"
+  short_description: "配置 C 作业审核、人工最终成绩与匿名讲评"
+  default_prompt: "Use $c-assignment-reviewer to set up a local review workbench for my next C programming assignment."
+policy:
+  allow_implicit_invocation: true

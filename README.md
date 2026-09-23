@@ -1,0 +1,58 @@
+# C Assignment Reviewer
+
+本地 C 语言作业评估台。读取一次作业的规则、学生源码与测试输入，生成可核查的建议成绩；教师可以在网页中保存最终分数与评论。它适合将同一套工作流用于之后的不同作业，而不是把某次作业的题意写死在程序里。
+
+**English summary:** A local, configurable C assignment audit and teacher review workbench. Configure tests and checker plugins per assignment, inspect real compiler output, and keep human final grades separately from machine suggestions. The included demo uses fictional submissions only.
+
+## 快速开始
+
+要求 Python 3.11+、Clang 或 `cc`。安装后使用 `c-assignment-reviewer` 命令：
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e .
+.venv/bin/c-assignment-reviewer init /path/to/new-assignment
+```
+
+编辑新目录中的 `assignment.yaml`、`checks.py`，将学生 `.c` 文件放入配置指定的 `submissions/`。然后运行：
+
+```bash
+c-assignment-reviewer audit --config /path/to/new-assignment/assignment.yaml
+c-assignment-reviewer serve --config /path/to/new-assignment/assignment.yaml
+c-assignment-reviewer report --config /path/to/new-assignment/assignment.yaml
+```
+
+`serve` 默认只监听 `127.0.0.1:8765` 并打开浏览器。`--no-browser` 可关闭自动打开。`report` 输出教师用 CSV/Markdown 和匿名课堂 HTML。课堂 HTML 只使用教师在配置里写的 `teaching_points`，不会自动复制学生源码、姓名、学号或成绩。
+
+可以先试虚构示例：
+
+```bash
+c-assignment-reviewer audit --config examples/demo/assignment.yaml
+c-assignment-reviewer serve --config examples/demo/assignment.yaml
+```
+
+## 配置和评分
+
+`assignment.yaml` 指定作业标题、题目及输入用例、源码目录和文件名正则、评分档次、独立扣分、运行资源上限、课堂讲评要点。提交文件名的识别正则需包含 `student_id` 和 `question` 命名捕获组；可配置更严格的 `name_pattern` 检查命名结构。如有外层提交 ID 与内层文件名 ID，可另设 `named_id`，不一致时产生命名提醒和可配置扣分。大小写差异只提醒。第一个匹配的重复提交保留，其他文件写入审核警告。可选 `roster` 列出已知学生，使全部未交的学生也显示为 0 分。
+
+`checks.py` 的 `check(question, source, tests, config)` 按题返回：
+
+```python
+{"status": "pass", "reasons": ["检查通过"], "evidence": []}
+```
+
+状态为 `pass`、`minor` 或 `wrong`。`tests` 含输入、预期值、真实编译与运行结果。可选的 `deductions(student_id, files, config)` 返回 `[{"reason": "...", "amount": 0.5}]`，用于该次作业特有的独立扣分。参考 [虚构示例](examples/demo/assignment.yaml) 和 [配置说明](skills/c-assignment-reviewer/references/configuration.md)。
+
+对于表格输出，可按需复用 `c_assignment_reviewer.formatting.check_product_table` 作为插件中的格式检查示例。它按列的相对位置判断整体对齐，接受 `YYYYMMDD` 和 `YYYY/MM/DD`，并检查价格字段宽度。是否采用这些容许范围，仍由该次作业的要求决定。
+
+审核结果写入 `review-output/audit_results.json`。教师提交的最终分数、评论、首次记录时间和更新时间写入独立的 `review-output/submission_records.json`。重新运行 `audit` 只替换建议结果，不覆盖最终记录；CSV/Markdown 导出以已保存的最终记录为准，未保存的学生才使用建议值。
+
+## 本地运行边界
+
+源码在临时目录编译和运行，设置 CPU、内存、进程、文件大小、标准输入和输出上限。已知文件修改、命令执行和网络调用会在运行前拒绝。在支持 `sandbox-exec` 的 macOS 上尝试限制网络与临时目录外写入；无法启用该隔离时，运行结果会显示 `limits-only`。请只运行你有权审核的源码。`scanf_s`、`printf_s` 可使用兼容模式核查，原始源码不被改写。
+
+## 公开仓库的数据边界
+
+仓库只包含框架、Skill 和虚构演示。真实提交、人工记录、审核结果与导出文件均由 `.gitignore` 排除。运行 `python3 scripts/privacy_check.py` 检查待发布的受控文件。不要把某次作业的真实规则、学号或讲评原文直接加入本仓库；个人作业工作目录应保持在仓库外。
+
+本项目使用 MIT 许可证。

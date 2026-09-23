@@ -1,0 +1,52 @@
+title: Example C assignment
+output_dir: review-output
+plugin: checks.py
+sources:
+  - path: submissions
+    late: false
+    pattern: '^TASK_(?P<question>1|2)_(?P<student_id>[A-Za-z0-9-]+)\.c$'
+  - path: late-submissions
+    late: true
+    pattern: '^TASK_(?P<question>1|2)_(?P<student_id>[A-Za-z0-9-]+)\.c$'
+questions:
+  '1':
+    title: Add two integers
+    teaching_points:
+      - Read both integers and print their sum.
+      - Test positive and negative inputs.
+    tests:
+      - name: sample
+        input: "7 4\n"
+        expected: "11"
+      - name: variant
+        input: "-3 9\n"
+        expected: "6"
+  '2':
+    title: Double an integer
+    teaching_points:
+      - Store the input in an integer variable.
+      - Print the doubled value.
+    tests:
+      - name: sample
+        input: "8\n"
+        expected: "16"
+      - name: variant
+        input: "-5\n"
+        expected: "-10"
+grading:
+  score_step: 0.5
+  tiers:
+    all_pass: 5
+    minor: {'1': 4, '2': 3.5}
+    wrong: {'1': 3.5, '2': 2.5}
+    extra_minor_with_wrong: 0.5
+  deductions:
+    late: 0.5
+    naming: 1
+runtime:
+  timeout_seconds: 3
+  max_output_bytes: 262144
+  memory_mb: 256
+class_report:
+  title: Example C assignment review
+  intro: Requirements, common mistakes, and a final checklist.
