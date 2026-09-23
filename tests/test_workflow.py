@@ -111,6 +111,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("11", run.json["stdout"])
         self.assertEqual(client.get("/api/export/csv").status_code, 200)
         self.assertEqual(client.get("/api/export/class-report").status_code, 200)
+        self.assertIn("'unsafe-inline'", client.get("/api/export/class-report").headers["Content-Security-Policy"])
         self.assertEqual(client.post("/api/submission-records/demoA", json={"submitted": False}).status_code, 200)
         self.assertEqual(client.get("/api/submission-records").json["records"], {})
 
@@ -125,6 +126,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue((target / "assignment.yaml").exists())
         self.assertTrue((target / "checks.py").exists())
         self.assertTrue((target / "submissions").is_dir())
+        self.assertTrue((target / "late-submissions").is_dir())
 
 
 if __name__ == "__main__":

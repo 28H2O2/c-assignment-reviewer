@@ -21,6 +21,7 @@ def init_workspace(target: Path) -> None:
     for name in ("assignment.yaml", "checks.py"):
         target.joinpath(name).write_bytes(starter.joinpath(name).read_bytes())
     target.joinpath("submissions").mkdir(exist_ok=True)
+    target.joinpath("late-submissions").mkdir(exist_ok=True)
     print(f"Initialized {target}. Edit assignment.yaml and checks.py, then add C sources to submissions/.")
 
 
