@@ -1,5 +1,7 @@
 # C Assignment Reviewer
 
+**简体中文** | [English](README.en-US.md)
+
 本地 C 语言作业评估台。读取一次作业的规则、学生源码与测试输入，生成可核查的建议成绩；教师可以在网页中保存最终分数与评论。它适合将同一套工作流用于之后的不同作业，而不是把某次作业的题意写死在程序里。
 
 **English summary:** A local, configurable C assignment audit and teacher review workbench. Configure tests and checker plugins per assignment, inspect real compiler output, and keep human final grades separately from machine suggestions. The included demo uses fictional submissions only.
