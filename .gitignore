@@ -10,6 +10,7 @@ submissions/
 **/submissions/
 **/late-submissions/
 **/submission_records.json
+**/comment_templates.json
 **/audit_results.json
 **/grades.csv
 **/grades.md

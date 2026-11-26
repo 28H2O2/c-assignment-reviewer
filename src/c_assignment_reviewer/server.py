@@ -10,11 +10,13 @@ from flask import Flask, abort, jsonify, make_response, request, send_file
 
 from .core import atomic_json, discover, load_records, load_results, output_path, run_source, save_record
 from .report import classroom_html, export_grade_text
+from .comments import register_comments
 
 
-def create_app(config: dict) -> Flask:
+def create_app(config: dict, *, student_names: dict[str, str] | None = None) -> Flask:
     app = Flask(__name__, static_folder="static", static_url_path="/static")
     record_lock = threading.Lock()
+    register_comments(app, config)
 
     @app.after_request
     def headers(response):
@@ -30,7 +32,12 @@ def create_app(config: dict) -> Flask:
     @app.get("/api/results")
     def results():
         try:
-            return jsonify(load_results(config))
+            data = load_results(config)
+            if student_names:
+                for sid, student in data["students"].items():
+                    if sid in student_names:
+                        student["display_name"] = student_names[sid]
+            return jsonify(data)
         except FileNotFoundError as exc:
             return jsonify({"error": str(exc)}), 503
 
@@ -72,12 +79,31 @@ def create_app(config: dict) -> Flask:
         stdin = str(payload.get("stdin", ""))
         if qid not in config["questions"] or not sid:
             return jsonify({"error": "invalid student or question"}), 400
-        files, _ = discover(config)
-        item = files.get(sid, {}).get(qid)
+        if config.get("version_selection"):
+            item = load_results(config)["students"].get(sid, {}).get("files", {}).get(qid)
+        else:
+            files, _ = discover(config)
+            item = files.get(sid, {}).get(qid)
         if item is None:
             return jsonify({"error": "source file not found"}), 404
         try:
-            result = run_source(Path(item["path"]), stdin, config.get("runtime"))
+            path = Path(item["path"])
+            if item.get("source_sha256"):
+                import hashlib
+                if hashlib.sha256(path.read_bytes()).hexdigest() != item["source_sha256"]:
+                    return jsonify({"error": "源码已变化，请重新审核后运行"}), 409
+            limits = dict(config.get("runtime", {}))
+            # Only configured fixtures are selectable; never accept compiler/runtime
+            # arguments supplied directly by an HTTP client.
+            test_index = payload.get("test_index")
+            if type(test_index) is int:
+                cases = config["questions"][qid]["tests"]
+                if not 0 <= test_index < len(cases):
+                    return jsonify({"error": "invalid test index"}), 400
+                case = cases[test_index]
+                if stdin == str(case["input"]):
+                    limits.update(case.get("runtime", {}))
+            result = run_source(path, stdin, limits)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
         return jsonify({**result, "student_id": sid, "question": qid, "filename": item["filename"], "grade_unchanged": True})
@@ -104,8 +130,11 @@ def create_app(config: dict) -> Flask:
     return app
 
 
-def serve(config: dict, port: int = 8765, open_browser: bool = True) -> None:
-    app = create_app(config)
+def serve(
+    config: dict, port: int = 8765, open_browser: bool = True, *,
+    student_names: dict[str, str] | None = None,
+) -> None:
+    app = create_app(config, student_names=student_names)
     if open_browser:
         threading.Timer(0.8, lambda: webbrowser.open(f"http://127.0.0.1:{port}")).start()
     app.run(host="127.0.0.1", port=port, debug=False, use_reloader=False)

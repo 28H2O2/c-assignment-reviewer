@@ -4,6 +4,10 @@
 
 A local C coursework evaluation and teacher review workbench. Given an assignment's rules, student C submissions, and test inputs, it produces auditable grade suggestions while letting instructors record final scores and comments in a local web UI. The workflow is parameterized per assignment rather than hardcoding a single problem statement.
 
+![C Assignment Reviewer workbench demo](docs/workbench-demo.png)
+
+> All student IDs (`20260001`–`20260005`), names, source code, and comments shown in the screenshot above are completely fictional demo data.
+
 ## Quick Start
 
 Requires Python 3.11+ and Clang (or `cc`). Install the CLI in a virtual environment:
@@ -67,5 +71,16 @@ Student submissions are compiled and executed inside temporary directories under
 ## Public Repository Data Boundaries
 
 This repository contains only the reusable workbench, companion agent skill, and fictional demo submissions. Real student submissions, instructor records, audit outputs, and grade exports are excluded via `.gitignore`. Run `python3 scripts/privacy_check.py` to audit tracked files before publishing changes. Never commit real assignment rubrics, student IDs, or classroom review notes into this repository; keep live course working directories outside the repo tree.
+
+## Workbench Features
+
+- **Two-column review workspace**: Left sidebar with a live grading progress bar (plus 25%, 50%, 75%, and 100% milestone dialogs) and filterable/sortable student roster; center pane for question summaries, syntax-highlighted source code, and test evidence; sticky right column for live compile-and-run checks and final grading forms.
+- **Inline code annotations**: Per-file `annotations` entries (`error`, `warn`, `comment`, `idea`) render directly under their target source lines with top jump pills and a toggle to show or hide notes.
+- **Error & score distribution dialogs**: Top-bar **错误统计** aggregates per-question `reasons` (prefixing messages with `【Category】` enables automatic grouping and deduplicated student counts with one-click navigation); **分数统计** summarizes effective scores, percentages, and class average.
+- **Per-question reusable comment library**: Saved per assignment in `output_dir/comment_templates.json`, kept private and separate from `submission_records.json`.
+- **Unsaved draft preservation**: Decimal score inputs (validated against `max_score` and `grading.score_step`) and comment edits survive question/student switches, failed saves, and in-flight requests until explicitly saved.
+- **Optional local student names & audit extensions**: Custom launch scripts can pass an in-memory `student_names` mapping to `server.serve(...)` for local display without writing names to disk or classroom exports. Optional `diagnostic: true` cases, `version_selection`, and side-by-side similarity views are documented in the [configuration reference](skills/c-assignment-reviewer/references/configuration.md).
+
+Frontend draft regression: open the workbench with `playwright-cli open http://127.0.0.1:8767`, then run `playwright-cli run-code --filename=tests/browser_drafts.js` (API calls are intercepted with fictional data; no real records are modified).
 
 Released under the MIT License.

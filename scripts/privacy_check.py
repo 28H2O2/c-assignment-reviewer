@@ -10,7 +10,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_PARTS = {"review-output", "late-submissions", "runtime", ".venv", "__pycache__"}
-PRIVATE_NAMES = {"submission_records.json", "audit_results.json", "grades.csv", "grades.md", "class_report.html"}
+PRIVATE_NAMES = {"submission_records.json", "comment_templates.json", "audit_results.json", "grades.csv", "grades.md", "class_report.html"}
+ALLOWED_BINARIES = {Path("docs/workbench-demo.png")}
 PATTERNS = {
     "student-like numeric identifier": re.compile(r"(?<!\d)\d{10,}(?!\d)"),
     "student-like mixed identifier": re.compile(r"\b\d{3,}[A-Za-z]{1,3}\d{4,}\b"),
@@ -36,6 +37,8 @@ def check() -> list[str]:
         try:
             content = raw.decode("utf-8")
         except UnicodeDecodeError:
+            if relative in ALLOWED_BINARIES:
+                return
             failures.append(f"binary file requires manual review: {origin}{relative}")
             return
         for name, pattern in PATTERNS.items():
